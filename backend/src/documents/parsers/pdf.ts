@@ -1,3 +1,4 @@
+import "../../lib/polyfills.js";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { Block, ParsedDocument } from "./types.js";
 import { UnsupportedDocumentError } from "./types.js";
@@ -136,16 +137,14 @@ export const headerKey = (s: string) =>
     .trim();
 
 export async function parsePdf(data: Buffer, maxPages: number): Promise<ParsedDocument> {
+  // pdfjs 6 no longer evaluates generated code for fonts (the old isEvalSupported switch is gone), which is the
+  // property that matters for untrusted PDFs; earlier 5.x releases had a code-execution advisory.
+  const task = getDocument({ data: new Uint8Array(data), useSystemFonts: false, disableFontFace: true, verbosity: 0 });
   let pdf;
   try {
-    pdf = await getDocument({
-      data: new Uint8Array(data),
-      isEvalSupported: false,
-      useSystemFonts: false,
-      disableFontFace: true,
-      verbosity: 0,
-    }).promise;
+    pdf = await task.promise;
   } catch (e) {
+    await task.destroy().catch(() => {});
     const name = (e as { name?: string }).name;
     if (name === "PasswordException") throw new UnsupportedDocumentError("This PDF is password-protected. Remove the password and upload it again.");
     throw new UnsupportedDocumentError("This PDF could not be read. It may be corrupted.");
@@ -198,6 +197,6 @@ export async function parsePdf(data: Buffer, maxPages: number): Promise<ParsedDo
       warnings.push(`${emptyPages} page${emptyPages > 1 ? "s" : ""} had no extractable text (images or scans) and cannot be searched.`);
     return { blocks, pageCount: pdf.numPages, warnings };
   } finally {
-    await pdf.destroy();
+    await task.destroy();
   }
 }
