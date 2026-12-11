@@ -25,6 +25,11 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     res.status(413).json({ error: "File is too large", code: "file_too_large" });
     return;
   }
+  const status = typeof err === "object" && err ? (err as { status?: unknown }).status : undefined;
+  if (typeof status === "number" && status >= 400 && status < 500) {
+    res.status(status).json({ error: "Invalid request", code: "invalid_request" }); // e.g. malformed JSON body
+    return;
+  }
   console.error("Unhandled error:", err instanceof Error ? err.stack : err);
   res.status(500).json({ error: "Something went wrong", code: "internal" });
 }

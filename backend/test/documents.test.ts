@@ -137,4 +137,31 @@ describe("documents", () => {
     expect((t.db.prepare("SELECT text FROM chunks").all() as { text: string }[]).map((c) => c.text)).toEqual(["bravo content here"]);
     t.cleanup();
   });
+
+  it("survives replace and delete while processing is still running", async () => {
+    const t = makeTestApp();
+    const a = await signup(t.app, "a@example.com");
+    await upload(a, "race.txt", "first version about apples");
+    await upload(a, "race.txt", "second version about oranges"); // v1 is still queued
+    await upload(a, "gone.txt", "short lived document");
+    const gone = (await a.get("/api/documents")).body.documents.find((d: { name: string }) => d.name === "gone.txt");
+    await a.delete(`/api/documents/${gone.id}`); // deleted while queued
+    await t.queue.idle();
+    const docs = (await a.get("/api/documents")).body.documents;
+    expect(docs).toHaveLength(1);
+    expect(docs[0]).toMatchObject({ name: "race.txt", version: 2, status: "ready" });
+    const texts = (t.db.prepare("SELECT text FROM chunks").all() as { text: string }[]).map((c) => c.text).join(" ");
+    expect(texts).toContain("oranges");
+    expect(texts).not.toContain("apples");
+    expect(texts).not.toContain("short lived");
+    t.cleanup();
+  });
+
+  it("answers malformed JSON with 400, not 500", async () => {
+    const t = makeTestApp();
+    const request = (await import("supertest")).default;
+    const res = await request(t.app).post("/api/auth/login").set("Content-Type", "application/json").send("{bad json");
+    expect(res.status).toBe(400);
+    t.cleanup();
+  });
 });
