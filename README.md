@@ -4,6 +4,8 @@ Upload your own documents and ask questions in plain language. Every answer show
 
 Next.js + Tailwind frontend, Express backend, TypeScript throughout. Retrieval-augmented generation built from scratch: no RAG framework, no hosted vector database, no template.
 
+![Home](docs/screenshots/home.png)
+
 ![Answer with sources](docs/screenshots/answer-with-sources.png)
 
 ## Run it
@@ -37,7 +39,8 @@ All state lives in `backend/data/` (SQLite database and original files). Delete 
 | Upload `samples/untrusted-notes.txt` | A warning on the document: it contains text aimed at an AI assistant. It is treated as content only |
 | Delete a document that an earlier answer cited | The answer text and quoted passages derived from it are removed from the chat history too |
 | Sign up with a second account in a private window | None of the first account's documents, answers or sources are reachable |
-| Select documents with the checkboxes | Search is restricted to the ones you picked |
+| Tick documents in the panel (or use the `+` menu) | Search is restricted to the ones you picked; they appear as chips in the input box |
+| Click the microphone and speak | Dictation fills the input box with a recording bar; stop to edit, cancel to discard |
 
 ## What users asked for, and what the code does about it
 
@@ -116,7 +119,7 @@ The model is told to answer only from the numbered sources, to quote verbatim, n
 1. **Plausible but wrong answers from tables.** Verification proves that the quoted text exists and that numbers match, not that a value belongs to the intended column. The judge pass and the visible passage reduce this, but a mis-aligned PDF table can still mislead. Table extraction from PDFs is heuristic.
 2. **Silent extraction loss.** Multi-column layouts, text inside images, unusual encodings or hidden text can drop or reorder content, and the user cannot see what was not indexed. Pages with no text are reported; partial loss inside a page is not.
 3. **Prompt injection.** The controls above reduce the blast radius (no tools, plain-text output, strict CSP, verification), but a hostile document could still steer which facts get quoted or phrase misleading claims that happen to be quote-backed. Users are warned only about instruction-like text that matches heuristics.
-4. **Privacy depends on the scoping discipline.** Isolation is enforced in application code, not by database row-level security, so a future query that forgets `user_id` is a leak. Tests cover today's paths; `CLAUDE.md` and review should treat this as the invariant. Content is also sent to the LLM provider for answering, and stored unencrypted on disk.
+4. **Privacy depends on the scoping discipline.** Isolation is enforced in application code, not by database row-level security, so a future query that forgets `user_id` is a leak. Tests cover today's paths; `CLAUDE.md` and review should treat this as the invariant. Content is also sent to the LLM provider for answering, and stored unencrypted on disk. Voice dictation uses the browser's built-in speech recognition, which in Chrome and Safari may send audio to the browser vendor; typing never does.
 5. **Parsing untrusted files in-process.** PDF and DOCX parsers run inside the API process with size, page and time limits but no sandbox. A hostile file could still burn CPU or exploit a parser bug. Before opening this to the public, parse in a separate low-privilege worker. Dependencies are kept current (pdfjs-dist was upgraded past a published code-execution advisory); `npm audit` still lists moderate `css-what` advisories through `cheerio`, which only parses fixed selectors here.
 6. **Deletion is thorough in the app but not in backups.** Anything that copies `backend/data/` (backups, snapshots) retains deleted content until rotated. Provider-side retention is outside this app's control.
 7. **Scale and fairness.** One worker, one embedder, linear vector scan. Good for the first users, not for large corpora or many concurrent uploads.
