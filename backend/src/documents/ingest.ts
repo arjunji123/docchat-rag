@@ -17,6 +17,15 @@ export interface IngestJob {
 }
 
 const MAX_CHUNKS = 3500;
+const PARSE_TIMEOUT_MS = 3 * 60 * 1000;
+
+function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new UnsupportedDocumentError(message)), ms);
+  });
+  return Promise.race([p, limit]).finally(() => clearTimeout(timer));
+}
 
 /** Text that is embedded gives the model context (document and section) without altering the stored quote text. */
 export const embeddingInput = (docName: string, section: string | null, text: string) =>
@@ -26,7 +35,11 @@ export async function runIngest(db: Db, config: Config, embedder: Embedder, job:
   try {
     const buffer = fs.readFileSync(job.filePath);
     const { kind, ext } = detectKind(job.name, buffer);
-    const parsed = await parseDocument(kind, buffer, ext, config.maxPdfPages);
+    const parsed = await withTimeout(
+      parseDocument(kind, buffer, ext, config.maxPdfPages),
+      PARSE_TIMEOUT_MS,
+      "This document took too long to read and was stopped.",
+    );
     const raw = chunkBlocks(parsed.blocks);
     if (!raw.length) throw new UnsupportedDocumentError("No readable text found in this document.");
     if (raw.length > MAX_CHUNKS) throw new UnsupportedDocumentError("This document is too large to index.");
