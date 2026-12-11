@@ -22,6 +22,7 @@ export interface AnswerMeta {
   passagesConsidered: number;
   droppedClaims: number;
   notFound: string | null;
+  judged?: boolean;
   reason?: "no_documents" | "no_relevant_passages" | "unsupported";
 }
 
@@ -33,8 +34,8 @@ export interface AnswerResult {
 }
 
 // Retrieval gate. Below these, the question is treated as unrelated to the documents without calling the model.
-// Calibrated against bge-small-en-v1.5 (see test/calibration notes in the README).
-export const MIN_COSINE = 0.45;
+// Calibrated with scripts/calibrate.ts against bge-small-en-v1.5: related pairs scored 0.60-0.70, unrelated 0.32-0.51.
+export const MIN_COSINE = 0.55;
 export const MIN_KEYWORD_COVERAGE = 0.5;
 const MAX_SOURCES = 8;
 
@@ -86,7 +87,23 @@ export async function answerQuestion(
   }));
 
   const raw = await llm.answer(query, sources);
-  const { verified, dropped } = verifyClaims(raw.claims, sources.map((s) => ({ id: s.id, text: s.text })));
+  const checked = verifyClaims(raw.claims, sources.map((s) => ({ id: s.id, text: s.text })));
+  let verified = checked.verified;
+  let dropped = checked.dropped;
+
+  // Second, independent read: does each quoted passage really entail the claim (table columns, negation, conditions)?
+  if (verified.length && llm.judge) {
+    const byId = new Map(sources.map((s) => [s.id, s.text]));
+    const verdicts = await llm.judge(
+      verified.map((c) => ({ claim: c.text, passages: [...new Set(c.support.map((s) => byId.get(s.source)!))] })),
+    );
+    if (verdicts && verdicts.length === verified.length) {
+      const kept = verified.filter((_, i) => verdicts[i]);
+      dropped += verified.length - kept.length;
+      verified = kept;
+      base.judged = true;
+    }
+  }
   base.droppedClaims = dropped;
   base.notFound = raw.notFound ? raw.notFound.slice(0, 400) : null;
 

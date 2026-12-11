@@ -8,6 +8,7 @@ const userIdOf = (db: import("../src/db.js").Db) => (db.prepare("SELECT id FROM 
 
 class ScriptedLlm implements Llm {
   calls: { question: string; sources: PromptSource[] }[] = [];
+  judge?: Llm["judge"];
   constructor(private fn: (q: string, s: PromptSource[]) => RawAnswer) {}
   async rewrite(_h: unknown, q: string) { return q; }
   async answer(q: string, s: PromptSource[]) { this.calls.push({ question: q, sources: s }); return this.fn(q, s); }
@@ -32,6 +33,18 @@ const ask = async (agent: Awaited<ReturnType<typeof signup>>, q: string, documen
 };
 
 describe("chat", () => {
+  it("drops claims the independent judge rejects", async () => {
+    const llm = new ScriptedLlm(quoteFirst("Europe | 900"));
+    llm.judge = async (items) => items.map(() => false);
+    const { t, a } = await setup(llm);
+    await up(a, "t.md", "| Region | Q1 | Q2 |\n| --- | --- | --- |\n| Europe | 900 | 950 |");
+    await t.queue.idle();
+    const res = await ask(a, "What did Europe make in Q2?");
+    expect(res.body.assistantMessage.outcome).toBe("abstained");
+    expect(res.body.assistantMessage.meta.judged).toBe(true);
+    t.cleanup();
+  });
+
   it("answers with verified citations pointing at the document", async () => {
     const llm = new ScriptedLlm(quoteFirst("30 days written notice"));
     const { t, a } = await setup(llm);
