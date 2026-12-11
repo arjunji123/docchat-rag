@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { Logo, Shield, Spinner } from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 
+const field =
+  "w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100";
+
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -31,64 +34,59 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen grid lg:grid-cols-2">
-      <section className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-500 text-white p-12">
-        <div className="flex items-center gap-3 text-lg font-semibold"><Logo /> DocChat</div>
-        <div className="max-w-md space-y-6">
-          <h1 className="text-4xl font-semibold leading-tight">Answers you can check, from documents only you can see.</h1>
-          <ul className="space-y-3 text-indigo-100">
-            <li className="flex gap-3"><Shield className="mt-0.5 shrink-0" /> Every claim links to the exact passage, page and document version.</li>
-            <li className="flex gap-3"><Shield className="mt-0.5 shrink-0" /> If your documents do not contain the answer, you are told so.</li>
-            <li className="flex gap-3"><Shield className="mt-0.5 shrink-0" /> Your files are private to your account, and deleting means gone.</li>
-          </ul>
-        </div>
-        <p className="text-sm text-indigo-200">PDF, DOCX, TXT, Markdown and CSV, including long documents with tables.</p>
-      </section>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f6f7fb] p-6">
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-indigo-300/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-48 -right-32 h-[32rem] w-[32rem] rounded-full bg-violet-300/40 blur-3xl" />
 
-      <section className="flex items-center justify-center p-6">
-        <form onSubmit={submit} className="w-full max-w-sm space-y-5">
-          <div className="lg:hidden flex items-center gap-3 text-lg font-semibold"><Logo /> DocChat</div>
-          <div>
-            <h2 className="text-2xl font-semibold">{mode === "login" ? "Welcome back" : "Create your account"}</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {mode === "login" ? "Sign in to your documents." : "Upload documents and start asking questions."}
-            </p>
+      <div className="relative w-full max-w-[26rem]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Logo width={48} height={48} className="drop-shadow-md" />
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">DocChat</h1>
+          <p className="mt-1 text-sm text-slate-500">Answers you can verify, from documents only you can see.</p>
+        </div>
+
+        <form onSubmit={submit} className="space-y-5 rounded-3xl border border-white bg-white/70 p-7 shadow-xl shadow-indigo-900/5 backdrop-blur">
+          <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium" role="tablist">
+            {(["login", "signup"] as const).map((m) => (
+              <button
+                key={m} type="button" role="tab" aria-selected={mode === m}
+                onClick={() => { setMode(m); setError(null); }}
+                className={`rounded-lg py-2 transition ${mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+              >
+                {m === "login" ? "Sign in" : "Create account"}
+              </button>
+            ))}
           </div>
 
           <label className="block text-sm font-medium text-slate-700">
             Email
-            <input
-              type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-            />
+            <input type="email" required autoComplete="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} className={`mt-1.5 ${field}`} />
           </label>
           <label className="block text-sm font-medium text-slate-700">
             Password
             <input
-              type="password" required minLength={10} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+              type="password" required minLength={10} maxLength={72} placeholder={mode === "signup" ? "At least 10 characters" : "Your password"}
+              value={password} onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === "login" ? "current-password" : "new-password"} className={`mt-1.5 ${field}`}
             />
-            {mode === "signup" && <span className="mt-1 block text-xs font-normal text-slate-500">At least 10 characters.</span>}
           </label>
 
-          {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
 
           <button
             disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
           >
             {busy && <Spinner />} {mode === "login" ? "Sign in" : "Create account"}
           </button>
-
-          <p className="text-center text-sm text-slate-500">
-            {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-            <button type="button" className="font-medium text-brand-600 hover:underline" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); }}>
-              {mode === "login" ? "Create an account" : "Sign in"}
-            </button>
-          </p>
         </form>
-      </section>
+
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500">
+          {["Cited answers", "Private to you", "Delete means gone"].map((t) => (
+            <li key={t} className="flex items-center gap-1.5"><Shield width={14} height={14} className="text-brand-500" /> {t}</li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }

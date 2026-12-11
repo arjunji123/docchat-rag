@@ -33,7 +33,7 @@ function Passage({ text, quotes }: { text: string; quotes: string[] }) {
 function SourceCard({ c, doc, open, onToggle }: { c: Citation; doc: DocumentInfo | undefined; open: boolean; onToggle: () => void }) {
   const outdated = doc && doc.version > c.version;
   return (
-    <div id={`src-${c.n}`} className="rounded-xl border border-slate-200 bg-white">
+    <div id={`src-${c.n}`} className="rounded-2xl border border-slate-200 bg-white transition hover:border-slate-300">
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-3 p-3 text-left">
         <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{c.n}</span>
         <span className="min-w-0 flex-1">
@@ -70,7 +70,7 @@ export function MessageView({ m, documents }: { m: ChatMessage; documents: Docum
   if (m.role === "user") {
     return (
       <div className="fade-in flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-sm text-white shadow-sm">{m.content}</p>
+        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-3xl rounded-br-lg bg-gradient-to-br from-brand-500 to-brand-600 px-4 py-2.5 text-[15px] text-white shadow-md shadow-brand-600/20">{m.content}</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export function MessageView({ m, documents }: { m: ChatMessage; documents: Docum
         <Shield width={15} height={15} />
       </div>
       <div className="min-w-0 flex-1 space-y-3">
-        <div className={`rounded-2xl rounded-tl-md px-4 py-3 text-sm leading-relaxed shadow-sm ${abstained ? "border border-slate-200 bg-slate-100 text-slate-700" : "border border-slate-200 bg-white text-slate-800"}`}>
+        <div className={`rounded-3xl rounded-tl-lg px-5 py-3.5 text-[15px] leading-relaxed shadow-sm ${abstained ? "border border-slate-200 bg-slate-100 text-slate-700" : "border border-slate-200 bg-white text-slate-800"}`}>
           <p className="whitespace-pre-wrap break-words">{body}</p>
           {m.meta.notFound && !abstained && (
             <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500"><span className="font-medium">Not found in your documents:</span> {m.meta.notFound}</p>

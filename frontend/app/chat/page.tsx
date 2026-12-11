@@ -139,20 +139,21 @@ export default function ChatPage() {
   if (!user) return <div className="flex h-screen items-center justify-center text-slate-400"><Spinner /></div>;
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-[#f6f7fb]">
       {/* Conversations */}
-      <aside className={`${panel === "chats" ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-slate-200 bg-white lg:static lg:flex`}>
+      <aside className={`${panel === "chats" ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-slate-200/80 bg-white lg:static lg:flex`}>
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-2.5 font-semibold"><Logo width={26} height={26} /> DocChat</div>
           <button className="lg:hidden" onClick={() => setPanel(null)} aria-label="Close"><X /></button>
         </div>
         <div className="px-3">
-          <button onClick={newChat} className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"><Plus width={16} height={16} /> New chat</button>
+          <button onClick={newChat} className="flex w-full items-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-600/20 transition hover:brightness-110 active:scale-[0.99]"><Plus width={16} height={16} /> New chat</button>
         </div>
-        <ul className="scroll-thin mt-3 flex-1 space-y-0.5 overflow-y-auto px-3">
+        <p className="mt-5 px-6 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Recent</p>
+        <ul className="scroll-thin mt-1.5 flex-1 space-y-0.5 overflow-y-auto px-3">
           {conversations.map((c) => (
-            <li key={c.id} className={`group flex items-center rounded-lg ${c.id === activeId ? "bg-brand-50" : "hover:bg-slate-100"}`}>
-              <button onClick={() => openConversation(c.id)} className={`min-w-0 flex-1 truncate px-3 py-2 text-left text-sm ${c.id === activeId ? "font-medium text-brand-700" : "text-slate-700"}`}>{c.title}</button>
+            <li key={c.id} className={`group flex items-center rounded-lg ${c.id === activeId ? "bg-brand-50 ring-1 ring-brand-100" : "hover:bg-slate-100"}`}>
+              <button onClick={() => openConversation(c.id)} className={`min-w-0 flex-1 truncate px-3 py-2.5 text-left text-sm ${c.id === activeId ? "font-medium text-brand-700" : "text-slate-700"}`}>{c.title}</button>
               <button onClick={() => removeConversation(c.id)} aria-label={`Delete chat ${c.title}`} className="mr-1 hidden rounded p-1.5 text-slate-400 hover:bg-white hover:text-red-600 group-hover:block"><Trash width={15} height={15} /></button>
             </li>
           ))}
@@ -183,18 +184,21 @@ export default function ChatPage() {
         <div ref={scroller} className="scroll-thin flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
             {!messages.length && (
-              <div className="fade-in mt-10 text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-600"><Chat width={28} height={28} /></div>
-                <h1 className="text-2xl font-semibold">Ask your documents anything</h1>
-                <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              <div className="fade-in mt-12 text-center">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-500 to-violet-500 text-white shadow-lg shadow-brand-600/30"><Chat width={30} height={30} /></div>
+                <h1 className="bg-gradient-to-r from-slate-900 to-brand-700 bg-clip-text text-3xl font-semibold tracking-tight text-transparent">What would you like to know?</h1>
+                <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-500">
                   {readyCount
                     ? "Answers come only from your files, and every claim shows the exact passage it came from. If it is not in your documents, you will be told."
-                    : "Upload a PDF, Word file, text or CSV on the right to get started."}
+                    : "Upload a PDF, Word file, text or CSV from the panel on the right to get started."}
                 </p>
                 {readyCount > 0 && (
-                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  <div className="mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
                     {SUGGESTIONS.map((s) => (
-                      <button key={s} onClick={() => send(s)} className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm text-slate-600 shadow-sm transition hover:border-brand-500 hover:text-brand-700">{s}</button>
+                      <button key={s} onClick={() => send(s)} className="group rounded-2xl border border-slate-200 bg-white p-4 text-left text-sm text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-500/50 hover:shadow-md">
+                        <span className="mb-2 flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white"><Send width={14} height={14} /></span>
+                        {s}
+                      </button>
                     ))}
                   </div>
                 )}
@@ -209,18 +213,18 @@ export default function ChatPage() {
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-white px-4 py-3">
+        <div className="bg-gradient-to-t from-[#f6f7fb] via-[#f6f7fb] to-transparent px-4 pb-4 pt-2">
           <div className="mx-auto max-w-3xl">
             {config?.chatMode === "extractive" && <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">No AI model is configured on this server (ANTHROPIC_API_KEY), so answers are the closest passages from your documents, quoted verbatim. Nothing is summarised or combined.</p>}
             {error && <p role="alert" className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 rounded-2xl border border-slate-300 bg-white p-2 shadow-sm focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100">
+            <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 rounded-3xl border border-slate-200 bg-white p-2.5 pl-4 shadow-lg shadow-slate-900/5 transition focus-within:border-brand-500/60 focus-within:ring-4 focus-within:ring-brand-100">
               <textarea
                 value={input} onChange={(e) => setInput(e.target.value)} rows={1} maxLength={2000}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
                 placeholder={readyCount ? "Ask a question about your documents…" : "Upload a document first"}
-                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-slate-400"
+                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2.5 text-[15px] outline-none placeholder:text-slate-400"
               />
-              <button disabled={sending || !input.trim()} aria-label="Send" className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 disabled:opacity-40"><Send /></button>
+              <button disabled={sending || !input.trim()} aria-label="Send" className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-md shadow-brand-600/30 transition hover:brightness-110 disabled:opacity-30 disabled:shadow-none"><Send /></button>
             </form>
             <p className="mt-1.5 flex items-center justify-between px-1 text-xs text-slate-400">
               <span>{scopeLabel}{selected.size > 0 && <button onClick={() => setSelected(new Set())} className="ml-2 text-brand-600 hover:underline">Search all</button>}</span>
@@ -231,7 +235,7 @@ export default function ChatPage() {
       </main>
 
       {/* Documents */}
-      <aside className={`${panel === "docs" ? "flex" : "hidden"} fixed inset-y-0 right-0 z-30 w-80 flex-col border-l border-slate-200 bg-slate-50 lg:static lg:flex`}>
+      <aside className={`${panel === "docs" ? "flex" : "hidden"} fixed inset-y-0 right-0 z-30 w-80 flex-col border-l border-slate-200/80 bg-white lg:static lg:flex`}>
         <button className="absolute right-3 top-3 lg:hidden" onClick={() => setPanel(null)} aria-label="Close"><X /></button>
         <DocumentsPanel
           documents={documents} loaded={docsLoaded} selected={selected}

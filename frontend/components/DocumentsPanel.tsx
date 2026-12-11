@@ -60,8 +60,8 @@ export function DocumentsPanel({ documents, loaded, selected, onToggle, onUpload
           onClick={() => input.current?.click()}
           role="button" tabIndex={0}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") input.current?.click(); }}
-          className={`mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-5 text-center transition ${
-            drag ? "border-brand-500 bg-brand-50" : "border-slate-300 hover:border-brand-500 hover:bg-slate-50"
+          className={`mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition ${
+            drag ? "border-brand-500 bg-brand-50" : "border-slate-200 bg-slate-50/60 hover:border-brand-500/60 hover:bg-brand-50/50"
           }`}
         >
           {uploading ? <Spinner className="text-brand-600" /> : <Upload className="text-slate-400" />}
@@ -79,7 +79,7 @@ export function DocumentsPanel({ documents, loaded, selected, onToggle, onUpload
         </div>
       </div>
 
-      <ul className="scroll-thin flex-1 space-y-2 overflow-y-auto p-3">
+      <ul className="scroll-thin flex-1 space-y-2.5 overflow-y-auto bg-slate-50/60 p-3">
         {!loaded && <li className="p-4 text-center text-sm text-slate-400">Loading…</li>}
         {loaded && !documents.length && (
           <li className="rounded-xl bg-slate-100/70 p-5 text-center text-sm text-slate-500">
@@ -90,7 +90,7 @@ export function DocumentsPanel({ documents, loaded, selected, onToggle, onUpload
         {documents.map((d) => {
           const ready = d.status === "ready";
           return (
-            <li key={d.id} className="fade-in rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <li key={d.id} className="fade-in rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:shadow-md">
               <div className="flex items-start gap-2">
                 <input
                   type="checkbox" aria-label={`Search only in ${d.name}`} disabled={!ready}
