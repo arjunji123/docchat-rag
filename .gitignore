@@ -9,3 +9,8 @@ data/
 *.log
 .DS_Store
 .cache/
+
+frontend/next-env.d.ts
+frontend/AGENTS.md
+*.tsbuildinfo
+samples/.DS_Store
