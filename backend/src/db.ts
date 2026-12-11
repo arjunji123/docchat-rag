@@ -98,6 +98,7 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX messages_conv ON messages(conversation_id, created_at);
   `,
+  `ALTER TABLE messages ADD COLUMN meta_json TEXT NOT NULL DEFAULT '{}';`,
 ];
 
 export function openDb(file: string): Db {
