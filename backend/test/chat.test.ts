@@ -171,3 +171,33 @@ describe("chat", () => {
     t.cleanup(); t2.cleanup();
   });
 });
+
+describe("extractive mode (no API key)", () => {
+  it("answers with verbatim, verified passages and never invents text", async () => {
+    const { ExtractiveLlm } = await import("../src/rag/extractive.js");
+    const t = makeTestApp({ getLlm: () => new ExtractiveLlm() });
+    const a = await signup(t.app, "a@example.com");
+    await up(a, "report.md", "# Revenue\n\n| Region | Q1 | Q2 |\n| --- | --- | --- |\n| Europe | 900 | 950 |\n| Asia | 700 | 820 |\n\nThe dividend is 42 cents per share.");
+    await t.queue.idle();
+    const res = await ask(a, "What was the Europe revenue in Q2?");
+    const m = res.body.assistantMessage;
+    expect(m.outcome).toBe("answered");
+    expect(m.content).toContain("Europe");
+    expect(m.content).toContain("950");
+    expect(m.citations[0].quotes[0]).toContain("Europe | 900 | 950");
+    t.cleanup();
+  });
+
+  it("prefers the table row that answers the question over headings that share words with it", async () => {
+    const { ExtractiveLlm } = await import("../src/rag/extractive.js");
+    const t = makeTestApp({ getLlm: () => new ExtractiveLlm() });
+    const a = await signup(t.app, "a@example.com");
+    await up(a, "q.md", "# Section 3: Revenue by Region, Q3\n\nThe table below shows regional revenue.\n\n| Region | Q1 | Q2 | Q3 |\n| --- | --- | --- | --- |\n| North America | 5,000 | 5,910 | 6,820 |\n| Europe | 5,370 | 6,280 | 7,190 |");
+    await t.queue.idle();
+    const m = (await ask(a, "What was the Europe revenue in Q3?")).body.assistantMessage;
+    expect(m.outcome).toBe("answered");
+    expect(m.content).toContain("Europe");
+    expect(m.content).toContain("7,190");
+    t.cleanup();
+  });
+});

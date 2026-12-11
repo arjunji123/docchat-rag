@@ -16,7 +16,7 @@ export interface IngestJob {
   filePath: string;
 }
 
-const MAX_CHUNKS = 6000;
+const MAX_CHUNKS = 3500;
 
 /** Text that is embedded gives the model context (document and section) without altering the stored quote text. */
 export const embeddingInput = (docName: string, section: string | null, text: string) =>
