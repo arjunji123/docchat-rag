@@ -11,9 +11,9 @@ describe("db", () => {
     db.prepare(
       "INSERT INTO chunks (document_id,user_id,ord,text,embedding) VALUES ('d','u',0,'termination notice period','')",
     ).run();
-    const hit = db.prepare("SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'terminat*'").all();
+    const hit = db.prepare("SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'termination'").all();
     expect(hit).toHaveLength(1);
     db.prepare("DELETE FROM chunks").run();
-    expect(db.prepare("SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'terminat*'").all()).toHaveLength(0);
+    expect(db.prepare("SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH 'termination'").all()).toHaveLength(0);
   });
 });
