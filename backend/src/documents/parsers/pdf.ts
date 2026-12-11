@@ -123,7 +123,17 @@ export function bodyHeight(lines: Line[]): number {
   return best;
 }
 
-const norm = (s: string) => s.replace(/\d+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
+/**
+ * Key used to spot running headers/footers. Only page-number expressions are normalised, so headings that
+ * differ by a digit ("Section 2" vs "Section 3") are never mistaken for a repeated header.
+ */
+export const headerKey = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/\bpage\s*\d+(\s*(of|\/)\s*\d+)?/g, " ")
+    .replace(/^\s*\d+\s*$/, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 export async function parsePdf(data: Buffer, maxPages: number): Promise<ParsedDocument> {
   let pdf;
@@ -163,13 +173,13 @@ export async function parsePdf(data: Buffer, maxPages: number): Promise<ParsedDo
     if (pages.length >= 4) {
       const counts = new Map<string, number>();
       for (const pg of pages) {
-        const edge = new Set([...pg.lines.slice(0, 2), ...pg.lines.slice(-2)].map((l) => norm(l.text)));
+        const edge = new Set([...pg.lines.slice(0, 2), ...pg.lines.slice(-2)].map((l) => headerKey(l.text)));
         for (const k of edge) counts.set(k, (counts.get(k) ?? 0) + 1);
       }
       const repeated = new Set([...counts].filter(([k, n]) => k && n >= Math.ceil(pages.length * 0.6)).map(([k]) => k));
       for (const pg of pages) {
         const edges = new Set([...pg.lines.slice(0, 2), ...pg.lines.slice(-2)]);
-        pg.lines = pg.lines.filter((l) => !(edges.has(l) && (repeated.has(norm(l.text)) || /^(page\s*)?\d+(\s*(of|\/)\s*\d+)?$/i.test(l.text))));
+        pg.lines = pg.lines.filter((l) => !(edges.has(l) && (repeated.has(headerKey(l.text)) || /^(page\s*)?\d+(\s*(of|\/)\s*\d+)?$/i.test(l.text))));
       }
     }
 

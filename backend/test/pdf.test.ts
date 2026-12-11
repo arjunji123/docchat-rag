@@ -59,6 +59,35 @@ describe("pdf parsing", () => {
     expect(chunk.text).toContain("| Europe | 900 | 950 | 1,010 |");
   });
 
+  it("drops running headers and page numbers but keeps headings that differ by a digit", async () => {
+    const pdf = await makePdf((d) => {
+      for (let i = 1; i <= 4; i++) {
+        if (i > 1) d.addPage();
+        d.fontSize(8).text("Acme Confidential", 50, 30, { lineBreak: false });
+        d.text(`Page ${i}`, 480, 30, { lineBreak: false });
+        d.fontSize(18).text(`Section ${i}: Findings`, 50, 70);
+        d.fontSize(11).text(`Body text for section ${i} explains the findings in some detail here.`, 50, 110);
+      }
+    });
+    const parsed = await parsePdf(pdf, 100);
+    const text = parsed.blocks.map((b) => (b.kind === "table" ? "" : b.text)).join("\n");
+    expect(text).not.toContain("Acme Confidential");
+    expect(text).not.toMatch(/Page \d/);
+    for (let i = 1; i <= 4; i++) expect(text).toContain(`Section ${i}: Findings`);
+  });
+
+  it("keeps a heading and its caption together with the table below them", async () => {
+    const pdf = await makePdf((d) => {
+      d.fontSize(16).text("Revenue by Region", 50, 60);
+      d.fontSize(11).text("Figures in thousands.", 50, 90);
+      drawTable(d, [["Region", "Q1", "Q2", "Q3"], ["Europe", "900", "950", "1,010"], ["Asia", "700", "820", "990"]], 120);
+    });
+    const chunks = chunkBlocks((await parsePdf(pdf, 100)).blocks);
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0]!.text).toContain("Revenue by Region");
+    expect(chunks[0]!.text).toContain("| Europe | 900 | 950 | 1,010 |");
+  });
+
   it("rejects image-only PDFs with a clear message", async () => {
     const pdf = await makePdf((d) => { d.rect(50, 50, 100, 100).fill("#cccccc"); });
     await expect(parsePdf(pdf, 100)).rejects.toThrow(/scanned|No readable text/i);

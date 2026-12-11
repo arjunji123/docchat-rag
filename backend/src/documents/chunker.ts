@@ -99,8 +99,14 @@ export function chunkBlocks(blocks: Block[]): RawChunk[] {
     const header = continues ? lastTable!.header : rows[0]!;
     if (continues) rows = [header, ...rows];
 
+    // Text just above a table (its heading and caption) travels with it so the table keeps its context.
     let caption = "";
-    if (!continues && buf.length && buf[buf.length - 1]!.text.length <= 200) {
+    const bufText = buf.map((p) => p.text).join("\n");
+    if (!continues && buf.length && bufText.length <= 320) {
+      caption = bufText;
+      buf = [];
+      bufLen = 0;
+    } else if (!continues && buf.length && buf[buf.length - 1]!.text.length <= 200) {
       const lastPiece = buf.pop()!;
       bufLen -= lastPiece.text.length + 2;
       caption = lastPiece.text;
