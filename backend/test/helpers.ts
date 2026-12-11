@@ -31,7 +31,7 @@ export function makeTestApp(extra: Record<string, unknown> = {}) {
   const db = openDb(":memory:");
   const embedder = new FakeEmbedder();
   const queue = new IngestQueue(db, config, embedder);
-  const app = createApp({ db, config, queue, ...extra } as Parameters<typeof createApp>[0]);
+  const app = createApp({ db, config, queue, embedder, getLlm: () => { throw new Error("no llm in this test"); }, ...extra } as Parameters<typeof createApp>[0]);
   return { app, db, config, dir, queue, embedder, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 

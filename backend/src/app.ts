@@ -8,15 +8,21 @@ import { errorHandler } from "./http/errors.js";
 import { originCheck } from "./http/security.js";
 import { documentsRouter } from "./documents/routes.js";
 import type { IngestQueue } from "./documents/ingest.js";
+import { chatRouter } from "./chat/routes.js";
+import type { Embedder } from "./rag/embeddings.js";
+import type { Llm } from "./rag/llm.js";
 
 export interface AppDeps {
   db: Db;
   config: Config;
   queue: IngestQueue;
+  embedder: Embedder;
+  /** Resolved lazily so the server can start (and ingest) without an API key. */
+  getLlm: () => Llm;
 }
 
 export function createApp(deps: AppDeps) {
-  const { db, config, queue } = deps;
+  const { db, config, queue, embedder, getLlm } = deps;
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback");
@@ -28,6 +34,7 @@ export function createApp(deps: AppDeps) {
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
   app.use("/api/auth", authRouter(db, config));
   app.use("/api/documents", documentsRouter(db, config, queue));
+  app.use("/api/conversations", chatRouter(db, embedder, getLlm));
 
   app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
   app.use(errorHandler);

@@ -85,7 +85,7 @@ describe("documents", () => {
 
     const user = t.db.prepare("SELECT id FROM users").get() as { id: string };
     t.db.prepare("INSERT INTO conversations VALUES ('c1', ?, 'T', 1, 1)").run(user.id);
-    t.db.prepare("INSERT INTO messages VALUES ('m1','c1',?, 'assistant','Due in 45 days.','answered', ?, 1)")
+    t.db.prepare("INSERT INTO messages (id,conversation_id,user_id,role,content,outcome,citations_json,created_at) VALUES ('m1','c1',?, 'assistant','Due in 45 days.','answered', ?, 1)")
       .run(user.id, JSON.stringify([{ documentId: doc.id, quote: "Payment is due within 45 days." }]));
 
     expect((await a.delete(`/api/documents/${doc.id}`)).status).toBe(200);
