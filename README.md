@@ -79,7 +79,7 @@ question ─► rewrite follow-ups into a standalone query (small model)
 
 - Exact vector scan plus BM25 over the asking user's chunks, merged with reciprocal rank fusion. BM25 catches names, clause numbers and figures that embeddings blur; embeddings catch paraphrases.
 - The relevance gate (`MIN_COSINE = 0.55`, or at least half the question's keywords present) was calibrated with `backend/scripts/calibrate.ts`: related question/passage pairs scored 0.60 to 0.70 and unrelated ones 0.32 to 0.51 with this model.
-- `backend/scripts/eval-retrieval.ts` runs 13 questions over the sample files (PDF tables, DOCX, CSV, TXT): 12/13 had the right passage ranked first and 13/13 in the top three; unrelated questions did not pass the gate.
+- `backend/scripts/eval-retrieval.ts` (retrieval only, no API key needed) runs 13 questions over the sample files (PDF tables, DOCX, CSV, TXT): 12/13 had the right passage ranked first and 13/13 in the top three; unrelated questions did not pass the gate.
 
 ### Answering and verification
 
@@ -123,7 +123,7 @@ The model is told to answer only from the numbered sources, to quote verbatim, n
 5. **Parsing untrusted files in-process.** PDF and DOCX parsers run inside the API process with size, page and time limits but no sandbox. A hostile file could still burn CPU or exploit a parser bug. Before opening this to the public, parse in a separate low-privilege worker. Dependencies are kept current (pdfjs-dist was upgraded past a published code-execution advisory); `npm audit` still lists moderate `css-what` advisories through `cheerio`, which only parses fixed selectors here.
 6. **Deletion is thorough in the app but not in backups.** Anything that copies `backend/data/` (backups, snapshots) retains deleted content until rotated. Provider-side retention is outside this app's control.
 7. **Scale and fairness.** One worker, one embedder, linear vector scan. Good for the first users, not for large corpora or many concurrent uploads.
-8. **Live model path is only exercised through test doubles in this repository's tests.** The prompts, tool schemas and judge are covered by scripted fakes and type-checked against the SDK, but quality on real documents should be measured with a labelled question set before launch.
+8. **Small evaluation set.** The live model path was exercised end to end with `backend/scripts/live-eval.ts` (9 questions over the samples: tables, DOCX, CSV, an injection document, unanswerable and unrelated questions; correct answers or correct abstentions on all of them). That is a smoke test, not a benchmark: measure quality on a labelled question set from real documents before launch.
 
 ## Project layout
 
@@ -135,7 +135,7 @@ backend/src
   chat/         conversations and messages API
   http/         error handling, CSRF origin check
 backend/test    API, isolation, versioning, deletion, parsing, chunking, verification tests
-backend/scripts calibrate.ts, eval-retrieval.ts, make-samples.ts
+backend/scripts calibrate.ts, eval-retrieval.ts, live-eval.ts, make-samples.ts
 frontend/app    login page and chat workspace
 frontend/components  documents panel, message and citation views
 samples/        documents to try

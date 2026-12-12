@@ -37,6 +37,15 @@ describe("citation verification", () => {
     expect(numbersGrounded("Rate is 5.0 percent", ["rate of 5 percent"])).toBe(true);
   });
 
+  it("treats section and page references as references, not figures", () => {
+    const quotes = ["| Europe | 5,740 | 6,650 | 7,560 |"];
+    const src = ["Section 2: Revenue by Region, Q2\n" + TABLE, "page 3 Section 2"];
+    expect(numbersGrounded("In Section 2, Europe's Q2 value is 7,560", quotes, src)).toBe(true);
+    expect(numbersGrounded("On page 3, Europe's value is 7,560", quotes, src)).toBe(true);
+    expect(numbersGrounded("In Section 7, Europe's value is 7,560", quotes, src)).toBe(false);
+    expect(numbersGrounded("In Section 2, Europe's value is 7,561", quotes, src)).toBe(false);
+  });
+
   it("drops unsupported claims and keeps the supported ones", () => {
     const { verified, dropped } = verifyClaims(
       [

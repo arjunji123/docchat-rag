@@ -37,6 +37,8 @@ The system prompt for the answering model is in [`backend/src/rag/llm.ts`](backe
 
 **The fix.** Only page-number expressions ("Page 3", "3 of 10", a bare number) are normalised when detecting repeated lines, so headings that differ by a digit are kept. Two regression tests were added: running headers and page numbers are removed while "Section 1" to "Section 4" headings survive, and a heading plus caption stays attached to its table.
 
+**Found only by running against the real API.** The assistant forced the answer tool with `tool_choice: {type: "tool"}`, a pattern that is correct in the SDK types and passed every test (which use scripted fakes). The first real request failed with a 400: the current models reject forced tool choice. The call now uses `auto` and the system prompt requires the tool call. The same live run showed the figure check dropping a correct table answer because the claim said "Section 2"; references such as section, page and table numbers are now checked against the source and its metadata instead of the quote.
+
 **Two smaller cases found the same way.**
 - The first version of the figure check treated `Q2` as a number that had to appear in the quote. Table quotes usually contain the row but not the column header, so correct answers would have been dropped. A test written for a table answer failed; labels are now only required to exist in the cited source.
 - The extractive fallback answered a table question with section titles because they shared the most words with the question. This was visible in a screenshot of the running app, not in any assertion. It now ignores title-like lines and scores table rows together with their header.

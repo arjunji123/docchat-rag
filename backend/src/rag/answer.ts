@@ -87,7 +87,7 @@ export async function answerQuestion(
   }));
 
   const raw = await llm.answer(query, sources);
-  const checked = verifyClaims(raw.claims, sources.map((s) => ({ id: s.id, text: s.text })));
+  const checked = verifyClaims(raw.claims, sources.map((s) => ({ id: s.id, text: s.text, meta: `page ${s.pages ?? ""} ${s.section ?? ""}` })));
   let verified = checked.verified;
   let dropped = checked.dropped;
 
