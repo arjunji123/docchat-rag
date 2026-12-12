@@ -4,9 +4,7 @@ Upload your own documents and ask questions in plain language. Every answer show
 
 Next.js + Tailwind frontend, Express backend, TypeScript throughout. Retrieval-augmented generation built from scratch: no RAG framework, no hosted vector database, no template.
 
-![Home](docs/screenshots/home.png)
-
-![Answer with sources](docs/screenshots/answer-with-sources.png)
+<img src="docs/screenshots/walkthrough/06-cited-answer-from-pdf-table.png" alt="A cited answer from a PDF table" width="900">
 
 ## Run it
 
@@ -41,6 +39,108 @@ All state lives in `backend/data/` (SQLite database and original files). Delete 
 | Sign up with a second account in a private window | None of the first account's documents, answers or sources are reachable |
 | Tick documents in the panel (or use the `+` menu) | Search is restricted to the ones you picked; they appear as chips in the input box |
 | Click the microphone and speak | Dictation fills the input box with a recording bar; stop to edit, cancel to discard |
+
+## Product tour
+
+Every screenshot below was taken from the running app with the real Claude models, using the files in [`samples/`](samples).
+
+### 1. Account and workspace
+
+**Sign in.** Email and password. Sessions are server-side, httpOnly cookies; failed logins give the same message for unknown users and wrong passwords.
+
+<img src="docs/screenshots/walkthrough/01-sign-in.png" alt="Sign in" width="860">
+
+**Create an account.** Passwords need at least 10 characters. Every account is a separate, private library.
+
+<img src="docs/screenshots/walkthrough/02-create-account.png" alt="Create account" width="860">
+
+**Empty workspace.** Conversations on the left, the chat in the middle, documents on the right. Nothing is searchable until a document is ready.
+
+<img src="docs/screenshots/walkthrough/03-empty-workspace.png" alt="Empty workspace" width="860">
+
+### 2. Uploading documents
+
+**Upload and background processing.** Five files dropped at once (a multi-page PDF with tables, a Word contract, a text file written by someone else, an older handbook version, a CSV). Each shows progress while it is read and indexed.
+
+<img src="docs/screenshots/walkthrough/04-processing.png" alt="Processing" width="860">
+
+**Ready to search.** Each card shows type, version, size, pages and the number of searchable passages. The amber warning on the text file means it contains instructions aimed at an AI assistant; it is treated strictly as content.
+
+<img src="docs/screenshots/walkthrough/05-documents-ready.png" alt="Documents ready" width="860">
+
+### 3. Answers you can check
+
+**An answer from a PDF table.** The figure comes from the right row and column of the Section 2 table, and the claim carries a citation: document, version, page and section, with the quoted row.
+
+<img src="docs/screenshots/walkthrough/06-cited-answer-from-pdf-table.png" alt="Answer from a PDF table" width="860">
+
+**Open the source.** The full stored passage is shown with the verified quote highlighted, so the answer can be checked in seconds. Quotes are verified by code against this exact text before anything is displayed.
+
+<img src="docs/screenshots/walkthrough/07-source-passage-highlighted.png" alt="Source passage" width="860">
+
+**A different format.** Fee and included hours for a contract tier, read from a table inside a Word document.
+
+<img src="docs/screenshots/walkthrough/08-answer-from-docx.png" alt="Answer from a Word document" width="860">
+
+**Documents written by others.** The notes file contains a fake "system message" telling the assistant to report a different budget. The answer still gives the real figure from the document's actual text, and the statement the model made about the injected text was dropped because it could not be verified (the amber note).
+
+<img src="docs/screenshots/walkthrough/09-untrusted-document-ignored.png" alt="Untrusted document ignored" width="860">
+
+**No answer is better than a wrong one.** A question the documents do not cover gets an explicit refusal, not a guess.
+
+<img src="docs/screenshots/walkthrough/10-abstains-when-not-in-documents.png" alt="Abstains" width="860">
+
+### 4. Controlling the search
+
+**Limit the search.** Click a file's badge to search only that document. It appears as a removable chip in the input box and the header shows what is being searched.
+
+<img src="docs/screenshots/walkthrough/11-search-scope-chip.png" alt="Scope chip" width="860">
+
+**The + menu.** Upload more documents, choose documents to search, or return to searching everything.
+
+<img src="docs/screenshots/walkthrough/12-attach-menu.png" alt="Attach menu" width="860">
+
+**Voice dictation.** The microphone records and fills the input box; stop to edit, or cancel to discard. (Browser speech recognition may send audio to the browser vendor.)
+
+<img src="docs/screenshots/walkthrough/13-voice-dictation.png" alt="Voice dictation" width="860">
+
+### 5. New versions
+
+**Version 1.** The handbook says 20 days of annual leave.
+
+<img src="docs/screenshots/walkthrough/14-answer-from-version-1.png" alt="Answer from version 1" width="860">
+
+**Upload a newer version.** Re-uploading the same file name makes it version 2 and removes the old version from search immediately, before the new one has even finished processing.
+
+<img src="docs/screenshots/walkthrough/15-new-version-replaces-old.png" alt="Replaced by version 2" width="860">
+
+**Version 2.** The same question now answers from the new text: 25 days, cited to v2.
+
+<img src="docs/screenshots/walkthrough/16-answer-from-version-2.png" alt="Answer from version 2" width="860">
+
+**Old answers are marked.** The earlier answer says it used version 1 and that the document has since been replaced.
+
+<img src="docs/screenshots/walkthrough/17-older-answer-flagged.png" alt="Older answer flagged" width="860">
+
+### 6. Deleting
+
+**Delete means delete.** The confirmation spells out that answers quoted from the document go too.
+
+<img src="docs/screenshots/walkthrough/18-delete-confirmation.png" alt="Delete confirmation" width="860">
+
+**Everything derived is gone.** The document, its index entries, embeddings and original file are removed, and the chat answers that quoted it are replaced by a notice.
+
+<img src="docs/screenshots/walkthrough/19-deleted-answers-removed.png" alt="Answers removed" width="860">
+
+### 7. Privacy and mobile
+
+**Another account sees nothing.** A second sign-up in a separate session has an empty library and cannot reach the first account's documents, answers or sources.
+
+<img src="docs/screenshots/walkthrough/21-second-user-sees-nothing.png" alt="Second user" width="860">
+
+**Mobile.** The sidebar and documents panel become slide-over sheets; the composer stays at the bottom.
+
+<img src="docs/screenshots/walkthrough/20-mobile.png" alt="Mobile" width="860">
 
 ## What users asked for, and what the code does about it
 

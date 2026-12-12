@@ -3,6 +3,7 @@ const backend = process.env.BACKEND_URL || "http://localhost:4000";
 
 const nextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   // The browser only ever talks to this origin; /api is proxied to the Express server.
   // That keeps session cookies first-party and avoids CORS entirely.
   async rewrites() {
